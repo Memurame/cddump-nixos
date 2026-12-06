@@ -13,10 +13,22 @@ Konsolen-Programm zum Rippen von Audio-CDs:
 
 ```bash
 cd ~/Musik
-nix run github:Memurame/cddump-nixos   # oder installiert: cddump
+cddump                                 # wenn installiert
+nix run github:Memurame/cddump-nixos   # ohne Installation
 ```
 
 Ohne Optionen fragt das Programm nach Format und Qualität.
+
+Bei `nix run` müssen Optionen nach einem `--` stehen, sonst hält Nix sie für eigene Optionen:
+
+```bash
+nix run github:Memurame/cddump-nixos -- -f mp3 -q 320
+nix run github:Memurame/cddump-nixos -- -o ~/Musik/Hörspiele
+nix run github:Memurame/cddump-nixos -- --help
+```
+
+Die Beispiele unten gelten genauso: einfach `cddump` durch
+`nix run github:Memurame/cddump-nixos --` ersetzen.
 
 ### Beispiele
 
@@ -76,7 +88,7 @@ und `sudo nixos-rebuild switch --flake /etc/nixos` ausführen.
 Alternativ gibt es Module: `cddump.nixosModules.default` bzw.
 `cddump.homeManagerModules.default` mit `programs.cddump.enable = true;`.
 
-Ohne Installation ausprobieren: `nix run github:Memurame/cddump-nixos`
+Ohne Installation ausprobieren: `nix run github:Memurame/cddump-nixos` (Optionen nach `--`, siehe oben).
 
 Zugriff auf das Laufwerk: Normalerweise gibt NixOS dem angemeldeten Benutzer das Recht automatisch.
 Falls nicht: `users.users.tom.extraGroups = [ "cdrom" ];`
