@@ -27,6 +27,8 @@ cddump -f flac               # verlustfrei archivieren
 cddump -f opus -q 128 -t 1-5 # nur Titel 1–5
 cddump -f mp3 -y             # ohne Rückfragen (erster Treffer)
 cddump -d /dev/sr1           # anderes Laufwerk
+cddump -o ~/Musik/Hörspiele   # Zielordner selbst wählen (Standard: aktueller Ordner)
+cddump -f flac -o /mnt/hdd    # Format + Zielordner kombiniert
 cddump --fast                # schneller, ohne Paranoia-Korrektur
 ```
 
@@ -78,3 +80,20 @@ Ohne Installation ausprobieren: `nix run github:Memurame/cddump-nixos`
 
 Zugriff auf das Laufwerk: Normalerweise gibt NixOS dem angemeldeten Benutzer das Recht automatisch.
 Falls nicht: `users.users.tom.extraGroups = [ "cdrom" ];`
+
+## Alle Optionen
+
+| Option | Bedeutung |
+|---|---|
+| `-f`, `--format` | Ausgabeformat: mp3, flac, ogg, opus, m4a, alac, wav (ohne Angabe: Auswahlmenü) |
+| `-q`, `--quality` | Qualitätsstufe (siehe Tabelle oben) |
+| `-o`, `--output` | Zielordner (Standard: aktueller Ordner); wird bei Bedarf angelegt |
+| `-d`, `--device` | CD-Laufwerk (Standard: `/dev/cdrom`, oder Umgebungsvariable `CDDUMP_DEVICE`) |
+| `-t`, `--tracks` | nur bestimmte Titel, z. B. `1-3,7` |
+| `-y`, `--yes` | keine Rückfragen (erster Treffer, Standardwerte) |
+| `--fast` | ohne Paranoia-Fehlerkorrektur rippen (schneller) |
+| `--no-cover` | kein Cover herunterladen |
+| `--no-embed` | Cover nur als `cover.jpg`, nicht in die Dateien einbetten |
+| `--offline` | keine Online-Abfragen |
+| `--no-eject` | CD am Ende nicht auswerfen |
+| `--version` | Version anzeigen |
