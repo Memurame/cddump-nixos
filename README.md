@@ -1,0 +1,80 @@
+# cddump – Audio-CDs digitalisieren (NixOS)
+
+Konsolen-Programm zum Rippen von Audio-CDs:
+
+- liest die CD fehlerkorrigierend mit **cdparanoia**
+- holt Interpret, Album, Jahr, Genre und Titel von **MusicBrainz** (über die Disc-ID)
+- lädt das **Cover** (Cover Art Archive, Fallback iTunes) → `cover.jpg` und eingebettet in jede Datei
+- Formate: **mp3, flac, ogg, opus, m4a (AAC), alac, wav**, jeweils mit Qualitätsstufen
+- speichert im **aktuellen Verzeichnis** unter `Interpret - Album (Jahr)/01 - Titel.mp3`
+- erzeugt zusätzlich eine `.m3u`-Playlist und `cdinfo.txt`
+
+## Starten
+
+```bash
+cd ~/Musik
+nix run github:Memurame/cddump-nixos   # oder installiert: cddump
+```
+
+Ohne Optionen fragt das Programm nach Format und Qualität.
+
+### Beispiele
+
+```bash
+cddump                       # interaktiv
+cddump -f mp3 -q 320         # MP3 mit 320 kbit/s
+cddump -f flac               # verlustfrei archivieren
+cddump -f opus -q 128 -t 1-5 # nur Titel 1–5
+cddump -f mp3 -y             # ohne Rückfragen (erster Treffer)
+cddump -d /dev/sr1           # anderes Laufwerk
+cddump --fast                # schneller, ohne Paranoia-Korrektur
+```
+
+Qualitätsstufen (`-q`):
+
+| Format | Stufen (Standard fett) |
+|---|---|
+| mp3  | **v0**, v2, 320, 256, 192, 128 |
+| flac | **8**, 5 |
+| ogg  | q8, **q6**, q4 |
+| opus | 192, **160**, 128, 96 |
+| m4a  | **256**, 192, 128 |
+| alac / wav | lossless |
+
+Kennt MusicBrainz die CD nicht, kannst du nach Interpret/Album suchen oder alles von Hand eingeben.
+Vor dem Rippen lassen sich die Daten mit `b` bearbeiten.
+
+**Optional GnuDB** (früher FreeDB) als zweite Quelle: GnuDB verlangt eine E-Mail-Adresse als Kennung.
+Wenn du das möchtest, setze `export CDDUMP_GNUDB_EMAIL=deine@adresse`.
+
+## Dauerhaft in NixOS installieren (Flake)
+
+In `/etc/nixos/flake.nix` als Input eintragen:
+
+```nix
+inputs = {
+  # ...
+  cddump = {
+    url = "github:Memurame/cddump-nixos";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+};
+
+outputs = { nixpkgs, home-manager, cddump, ... }: {
+  # ...
+  nixpkgs.overlays = [
+    cddump.overlays.default
+  ];
+};
+```
+
+Danach in `home.packages` (oder `environment.systemPackages`) einfach `cddump` eintragen
+und `sudo nixos-rebuild switch --flake /etc/nixos` ausführen.
+
+Alternativ gibt es Module: `cddump.nixosModules.default` bzw.
+`cddump.homeManagerModules.default` mit `programs.cddump.enable = true;`.
+
+Ohne Installation ausprobieren: `nix run github:Memurame/cddump-nixos`
+
+Zugriff auf das Laufwerk: Normalerweise gibt NixOS dem angemeldeten Benutzer das Recht automatisch.
+Falls nicht: `users.users.tom.extraGroups = [ "cdrom" ];`
